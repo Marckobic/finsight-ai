@@ -3,7 +3,7 @@
  * Typed fetch client for the FinSight.ai API.
  *
  * Rules:
- * - 10 s timeout on every request (AbortController)
+ * - 70 s timeout on every request (AbortController): covers a cold start of the free API
  * - Throws ApiError on non-2xx or network failure
  * - All functions are typed end-to-end against shared_types mirrors in lib/types.ts
  */
@@ -45,7 +45,23 @@ function resolveBaseUrl(): string {
   );
 }
 
-const TIMEOUT_MS = 10_000;
+// The demo API runs on a free instance that sleeps when idle; the first request
+// after a pause can take up to a minute while it wakes. 70 s covers a cold start.
+const TIMEOUT_MS = 70_000;
+
+// Wake the API as soon as the app opens, so it is ready by the time the user has
+// entered their numbers. Fire-and-forget: a failure here changes nothing.
+export function warmUpApi(): void {
+  try {
+    fetch(`${resolveBaseUrl()}/health`).catch(() => undefined);
+  } catch {
+    // No API URL configured: the real request will surface CONFIG_ERROR.
+  }
+}
+
+if (typeof window !== "undefined") {
+  warmUpApi();
+}
 
 // ---------------------------------------------------------------------------
 // Core fetch wrapper
@@ -85,7 +101,7 @@ async function apiFetch<T>(
       status: "error",
       message:
         err instanceof Error && err.name === "AbortError"
-          ? "Request timed out after 10 s."
+          ? `Request timed out after ${TIMEOUT_MS / 1000} s.`
           : "Network error — check your connection.",
       code: err instanceof Error && err.name === "AbortError"
         ? "TIMEOUT"
