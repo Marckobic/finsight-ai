@@ -8,7 +8,7 @@ A runway calculator for founders and freelancers. A deterministic engine does
 the arithmetic; an LLM only explains what the engine already computed, and
 every figure it writes is verified against that engine output before it renders.
 
-[Landing](https://finsight-landing.vercel.app) · [App](https://finsight-ai-tawny.vercel.app)
+[Landing](https://finsight-landing.vercel.app) · [App](https://finsight-app-2yfl.onrender.com)
 
 ---
 
